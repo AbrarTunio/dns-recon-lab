@@ -1,0 +1,1507 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>DNS Lab for Beginners | CodePro AI Agency</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;600;700&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet"/>
+<style>
+:root {
+  --bg:      #07111e;
+  --panel:   #0c1929;
+  --card:    #0f1f32;
+  --input:   #08131f;
+  --border:  #1b3050;
+  --cyan:    #00d4ff;
+  --cyan2:   #0096b3;
+  --cyanglow:rgba(0,212,255,0.15);
+  --green:   #00e676;
+  --yellow:  #ffd166;
+  --red:     #ff5370;
+  --purple:  #c792ea;
+  --orange:  #ffab40;
+  --txt:     #b8d0ed;
+  --mute:    #3d5a7a;
+  --dim:     #1e3350;
+  --mono: 'JetBrains Mono', monospace;
+  --sans: 'Inter', sans-serif;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+body{background:var(--bg);color:var(--txt);font-family:var(--sans);min-height:100vh;overflow-x:hidden;}
+
+/* scanlines */
+body::before{content:'';position:fixed;inset:0;background:repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(0,0,0,0.04) 2px,rgba(0,0,0,0.04) 4px);pointer-events:none;z-index:9999;}
+
+/* ── TOPBAR ── */
+.topbar{background:linear-gradient(90deg,#09162a,#0d1e35);border-bottom:1px solid var(--border);padding:12px 24px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;}
+.brand-logo{width:36px;height:36px;background:linear-gradient(135deg,var(--cyan),#0050cc);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:16px;color:#fff;box-shadow:0 0 16px var(--cyanglow);}
+.brand-name{font-family:var(--mono);font-size:13px;font-weight:700;color:var(--cyan);}
+.brand-sub{font-size:10px;color:var(--mute);letter-spacing:.08em;text-transform:uppercase;}
+.topbadges{display:flex;gap:7px;flex-wrap:wrap;}
+.badge{font-family:var(--mono);font-size:10px;padding:3px 8px;border-radius:4px;border:1px solid;}
+.badge-g{color:var(--green);border-color:#0d3020;background:#040f09;}
+.badge-y{color:var(--yellow);border-color:#3d2e00;background:#100c00;}
+.badge-c{color:var(--cyan);border-color:var(--border);background:#040d17;}
+
+/* ── HERO ── */
+.hero{background:linear-gradient(135deg,#070f1c 0%,#0a1828 70%,#070f1c 100%);padding:32px 24px 28px;border-bottom:1px solid var(--border);position:relative;overflow:hidden;}
+.hero-bg-text{position:absolute;right:-20px;top:50%;transform:translateY(-50%);font-family:var(--mono);font-size:90px;font-weight:800;color:rgba(0,212,255,0.03);pointer-events:none;white-space:nowrap;letter-spacing:-3px;}
+.hero-eyebrow{font-family:var(--mono);font-size:10px;color:var(--cyan2);letter-spacing:.18em;text-transform:uppercase;margin-bottom:8px;}
+.hero h1{font-family:var(--mono);font-size:clamp(20px,3.5vw,32px);font-weight:700;color:#fff;line-height:1.25;margin-bottom:8px;}
+.hero h1 span{color:var(--cyan);}
+.hero-desc{font-size:14px;color:var(--mute);max-width:540px;line-height:1.7;}
+.prog-wrap{margin-top:20px;max-width:420px;}
+.prog-labels{display:flex;justify-content:space-between;font-family:var(--mono);font-size:10px;color:var(--mute);margin-bottom:5px;}
+.prog-track{height:3px;background:var(--dim);border-radius:2px;overflow:hidden;}
+.prog-fill{height:100%;background:linear-gradient(90deg,var(--cyan),var(--green));width:0%;transition:width .5s ease;box-shadow:0 0 8px var(--cyanglow);}
+
+/* ── LAYOUT ── */
+.layout{display:grid;grid-template-columns:240px 1fr;min-height:calc(100vh - 120px);}
+
+/* ── SIDEBAR ── */
+.sidebar{background:var(--panel);border-right:1px solid var(--border);padding:16px 0;position:sticky;top:0;height:calc(100vh - 108px);overflow-y:auto;}
+.sidebar::-webkit-scrollbar{width:3px;}
+.sidebar::-webkit-scrollbar-thumb{background:var(--border);}
+.sb-label{font-family:var(--mono);font-size:9.5px;letter-spacing:.2em;text-transform:uppercase;color:var(--dim);padding:12px 16px 5px;}
+.sb-item{display:flex;align-items:center;gap:9px;padding:8px 16px;cursor:pointer;border-left:2px solid transparent;transition:all .15s;font-size:12.5px;color:var(--mute);user-select:none;}
+.sb-item:hover{background:rgba(0,212,255,0.04);color:var(--txt);border-left-color:var(--border);}
+.sb-item.active{background:rgba(0,212,255,0.07);color:var(--cyan);border-left-color:var(--cyan);}
+.sb-item.done{color:var(--green);}
+.sb-item.done .sb-dot{background:var(--green);border-color:var(--green);}
+.sb-item.active .sb-dot{background:var(--cyan);border-color:var(--cyan);}
+.sb-n{font-family:var(--mono);font-size:9.5px;color:var(--mute);min-width:18px;}
+.sb-item.active .sb-n,.sb-item.done .sb-n{color:inherit;}
+.sb-dot{width:7px;height:7px;border-radius:50%;border:1px solid var(--mute);background:transparent;margin-left:auto;flex-shrink:0;}
+.score-box{padding:12px 16px;margin:8px 10px;background:var(--card);border:1px solid var(--border);border-radius:8px;}
+.score-lbl{font-family:var(--mono);font-size:9px;color:var(--mute);text-transform:uppercase;letter-spacing:.12em;margin-bottom:3px;}
+.score-num{font-family:var(--mono);font-size:26px;color:var(--cyan);font-weight:700;line-height:1;}
+.score-of{font-size:11px;color:var(--mute);}
+
+/* ── CONTENT ── */
+.content{padding:28px 32px;background:var(--bg);}
+.lesson{display:none;animation:fadeup .3s ease;}
+.lesson.active{display:block;}
+@keyframes fadeup{from{opacity:0;transform:translateY(8px);}to{opacity:1;transform:translateY(0);}}
+
+/* ── LESSON HEADER ── */
+.lh{display:flex;align-items:flex-start;gap:14px;margin-bottom:22px;}
+.lh-icon{width:46px;height:46px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0;}
+.ic-c{background:rgba(0,212,255,.1);color:var(--cyan);border:1px solid rgba(0,212,255,.2);}
+.ic-g{background:rgba(0,230,118,.09);color:var(--green);border:1px solid rgba(0,230,118,.2);}
+.ic-y{background:rgba(255,209,102,.09);color:var(--yellow);border:1px solid rgba(255,209,102,.2);}
+.ic-r{background:rgba(255,83,112,.09);color:var(--red);border:1px solid rgba(255,83,112,.2);}
+.lh-meta{flex:1;}
+.lh-tag{font-family:var(--mono);font-size:9.5px;color:var(--mute);text-transform:uppercase;letter-spacing:.12em;margin-bottom:4px;}
+.lh-title{font-size:19px;font-weight:700;color:#fff;margin-bottom:5px;}
+.lh-cmd{font-family:var(--mono);font-size:12px;color:var(--cyan2);background:rgba(0,212,255,.06);padding:2px 8px;border-radius:4px;display:inline-block;}
+
+/* ── SECTION BLOCKS ── */
+.block{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:18px 20px;margin-bottom:16px;}
+.block-head{display:flex;align-items:center;gap:7px;font-family:var(--mono);font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;margin-bottom:12px;}
+.bh-c{color:var(--cyan);}
+.bh-g{color:var(--green);}
+.bh-y{color:var(--yellow);}
+
+/* ── CONCEPT CARD ── */
+.concept p{font-size:13.5px;color:var(--txt);line-height:1.8;margin-bottom:10px;}
+.concept p:last-child{margin-bottom:0;}
+.concept p strong{color:#fff;}
+.analogy{background:linear-gradient(135deg,rgba(0,212,255,.05),rgba(0,80,204,.05));border:1px solid rgba(0,212,255,.12);border-left:3px solid var(--cyan);border-radius:6px;padding:12px 14px;margin:12px 0;font-size:13px;color:var(--txt);line-height:1.7;}
+.analogy strong{color:var(--cyan);}
+
+/* ── COMMAND BREAKDOWN ── */
+.cmd-full{font-family:var(--mono);font-size:15px;background:#030810;border:1px solid var(--border);border-radius:8px;padding:14px 18px;margin-bottom:16px;display:flex;align-items:center;gap:4px;flex-wrap:wrap;}
+.cmd-full .prompt{color:var(--mute);margin-right:6px;}
+.cmd-part{padding:2px 6px;border-radius:4px;cursor:default;transition:all .15s;white-space:nowrap;}
+.cp-tool{color:#fff;background:rgba(255,255,255,.05);}
+.cp-flag{color:var(--green);background:rgba(0,230,118,.08);}
+.cp-type{color:var(--purple);background:rgba(199,146,234,.08);}
+.cp-domain{color:var(--yellow);background:rgba(255,209,102,.08);}
+.cp-ip{color:var(--orange);background:rgba(255,171,64,.08);}
+.cp-ns{color:var(--cyan);background:rgba(0,212,255,.08);}
+
+.parts-grid{display:grid;grid-template-columns:1fr;gap:8px;}
+.part-row{display:grid;grid-template-columns:auto 1fr;gap:10px;align-items:start;padding:10px 12px;background:var(--input);border:1px solid var(--border);border-radius:7px;}
+.part-chip{font-family:var(--mono);font-size:12px;padding:3px 10px;border-radius:4px;white-space:nowrap;font-weight:600;}
+.part-explain{font-size:13px;color:var(--txt);line-height:1.65;}
+.part-explain strong{color:#fff;}
+.part-explain .note{display:block;font-size:12px;color:var(--mute);margin-top:3px;}
+
+/* ── TERMINAL ── */
+.term-wrap{background:var(--card);border:1px solid var(--border);border-radius:10px;overflow:hidden;margin-bottom:16px;}
+.term-bar{background:#081525;border-bottom:1px solid var(--border);padding:8px 14px;display:flex;align-items:center;gap:8px;}
+.dots{display:flex;gap:5px;}
+.dot{width:9px;height:9px;border-radius:50%;}
+.dr{background:#ff5f57;}.dy{background:#ffbd2e;}.dg{background:#28c840;}
+.term-lbl{font-family:var(--mono);font-size:10px;color:var(--mute);margin-left:4px;}
+.term-body{padding:16px 18px;}
+
+.input-group{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:12px;}
+.input-label{font-family:var(--mono);font-size:11px;color:var(--mute);min-width:80px;}
+.dns-input{flex:1;min-width:180px;background:var(--input);border:1px solid var(--border);border-radius:6px;padding:8px 13px;font-family:var(--mono);font-size:13px;color:var(--cyan);outline:none;transition:border-color .2s;}
+.dns-input:focus{border-color:var(--cyan2);box-shadow:0 0 0 2px var(--cyanglow);}
+.dns-input::placeholder{color:var(--dim);}
+select.dns-input{cursor:pointer;}
+
+.btn-run{display:flex;align-items:center;gap:6px;background:linear-gradient(135deg,#005577,#003a55);color:var(--cyan);border:1px solid var(--cyan2);border-radius:6px;padding:8px 18px;font-family:var(--mono);font-size:12px;font-weight:600;cursor:pointer;transition:all .15s;white-space:nowrap;}
+.btn-run:hover{box-shadow:0 0 14px var(--cyanglow);}
+.btn-run:active{transform:scale(.97);}
+.btn-run .spin{display:none;width:11px;height:11px;border:2px solid rgba(0,212,255,.25);border-top-color:var(--cyan);border-radius:50%;animation:spin .6s linear infinite;}
+.btn-run.loading .spin{display:inline-block;}
+.btn-run.loading .icon{display:none;}
+@keyframes spin{to{transform:rotate(360deg);}}
+
+.btn-clear{background:transparent;color:var(--mute);border:1px solid var(--border);border-radius:6px;padding:8px 12px;font-family:var(--mono);font-size:11px;cursor:pointer;transition:all .15s;}
+.btn-clear:hover{color:var(--red);border-color:var(--red);}
+
+.output{background:#030a13;border:1px solid var(--border);border-radius:7px;padding:14px 16px;min-height:100px;max-height:320px;overflow-y:auto;font-family:var(--mono);font-size:12.5px;line-height:1.75;}
+.output::-webkit-scrollbar{width:3px;}
+.output::-webkit-scrollbar-thumb{background:var(--border);}
+.o-ph{color:var(--mute);font-style:italic;}
+.o-prompt{color:var(--cyan2);}
+.o-cmd{color:#fff;}
+.o-comment{color:#2e5070;}
+.o-domain{color:var(--yellow);}
+.o-val{color:var(--green);}
+.o-type{color:var(--purple);font-weight:600;}
+.o-ttl{color:var(--cyan2);}
+.o-err{color:var(--red);}
+.o-warn{color:var(--yellow);}
+.o-info{color:var(--cyan);}
+.o-section{color:var(--cyan2);border-bottom:1px solid var(--dim);padding-bottom:3px;margin:8px 0 5px;letter-spacing:.06em;}
+
+/* ── OUTPUT EXPLAINED ── */
+.output-explained{display:none;background:var(--panel);border:1px solid var(--border);border-left:3px solid var(--green);border-radius:8px;padding:14px 18px;margin-top:12px;}
+.output-explained.show{display:block;}
+.oe-head{font-family:var(--mono);font-size:10px;color:var(--green);letter-spacing:.12em;text-transform:uppercase;margin-bottom:10px;display:flex;align-items:center;gap:6px;}
+.oe-lines{display:flex;flex-direction:column;gap:8px;}
+.oe-row{display:grid;grid-template-columns:auto 1fr;gap:10px;align-items:start;}
+.oe-code{font-family:var(--mono);font-size:11px;color:var(--yellow);background:var(--input);border:1px solid var(--border);border-radius:4px;padding:2px 7px;white-space:nowrap;}
+.oe-text{font-size:13px;color:var(--txt);line-height:1.65;}
+.oe-text strong{color:#fff;}
+
+/* ── COMPARISON BOX ── */
+.compare{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0;}
+.cmp-box{background:var(--input);border:1px solid var(--border);border-radius:7px;padding:12px 14px;}
+.cmp-label{font-family:var(--mono);font-size:9.5px;text-transform:uppercase;letter-spacing:.1em;margin-bottom:8px;}
+.cmp-label.bad{color:var(--mute);}
+.cmp-label.good{color:var(--green);}
+.cmp-cmd{font-family:var(--mono);font-size:12px;color:var(--txt);background:#030a13;border:1px solid var(--border);border-radius:4px;padding:6px 10px;margin-bottom:6px;}
+.cmp-out{font-family:var(--mono);font-size:11px;line-height:1.6;}
+.cmp-out.bad{color:var(--mute);}
+.cmp-out.good{color:var(--green);}
+
+/* ── INFO GRID ── */
+.info-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:8px;margin-top:12px;}
+.info-cell{background:var(--input);border:1px solid var(--border);border-radius:7px;padding:10px 12px;}
+.ic-lbl{font-family:var(--mono);font-size:9.5px;color:var(--mute);letter-spacing:.1em;text-transform:uppercase;margin-bottom:4px;}
+.ic-val{font-family:var(--mono);font-size:12.5px;color:var(--cyan);}
+
+/* ── QUIZ ── */
+.quiz{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:18px 20px;margin-top:16px;}
+.quiz-head{font-family:var(--mono);font-size:10px;color:var(--yellow);letter-spacing:.12em;text-transform:uppercase;margin-bottom:12px;display:flex;align-items:center;gap:7px;}
+.quiz-q{font-size:14px;color:var(--txt);margin-bottom:12px;line-height:1.65;}
+.quiz-q strong{color:#fff;}
+.opts{display:flex;flex-direction:column;gap:7px;}
+.opt{display:flex;align-items:center;gap:9px;padding:9px 13px;background:var(--input);border:1px solid var(--border);border-radius:6px;cursor:pointer;font-size:13px;color:var(--mute);transition:all .15s;}
+.opt:hover{border-color:var(--border);color:var(--txt);}
+.opt.correct{border-color:var(--green);color:var(--green);background:rgba(0,230,118,.06);}
+.opt.wrong{border-color:var(--red);color:var(--red);background:rgba(255,83,112,.06);}
+.opt-k{font-family:var(--mono);font-size:10px;width:19px;height:19px;border-radius:3px;border:1px solid var(--mute);display:flex;align-items:center;justify-content:center;flex-shrink:0;color:var(--mute);}
+.opt.correct .opt-k{border-color:var(--green);color:var(--green);}
+.opt.wrong .opt-k{border-color:var(--red);color:var(--red);}
+.qfb{display:none;margin-top:10px;font-size:13px;line-height:1.65;padding:10px 13px;border-radius:6px;}
+.qfb.correct{display:block;color:var(--green);background:rgba(0,230,118,.06);border:1px solid rgba(0,230,118,.15);}
+.qfb.wrong{display:block;color:var(--txt);background:rgba(255,83,112,.06);border:1px solid rgba(255,83,112,.15);}
+.qfb strong{color:#fff;}
+
+/* ── NAV ── */
+.nav-btns{display:flex;justify-content:space-between;align-items:center;margin-top:24px;padding-top:18px;border-top:1px solid var(--border);}
+.btn-nav{display:flex;align-items:center;gap:7px;font-family:var(--mono);font-size:12px;padding:8px 16px;border-radius:6px;border:1px solid var(--border);background:transparent;color:var(--mute);cursor:pointer;transition:all .15s;}
+.btn-nav:hover{border-color:var(--cyan2);color:var(--cyan);}
+.btn-nav.go{background:linear-gradient(135deg,#005577,#003a55);border-color:var(--cyan2);color:var(--cyan);}
+.btn-nav.go:hover{box-shadow:0 0 14px var(--cyanglow);}
+.btn-nav:disabled{opacity:.3;cursor:not-allowed;pointer-events:none;}
+.nav-score{font-family:var(--mono);font-size:11px;color:var(--mute);}
+.nav-score span{color:var(--cyan);font-size:14px;font-weight:700;}
+
+/* ── COMPLETION ── */
+.modal-bg{display:none;position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:500;align-items:center;justify-content:center;}
+.modal-bg.open{display:flex;}
+.modal{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:36px;max-width:460px;width:90%;text-align:center;box-shadow:0 0 60px var(--cyanglow);}
+.modal h2{font-size:22px;color:#fff;margin-bottom:6px;}
+.modal p{font-size:13.5px;color:var(--mute);line-height:1.7;margin-bottom:20px;}
+.modal-score{background:var(--input);border:1px solid var(--border);border-radius:10px;padding:14px;margin-bottom:22px;}
+.modal-score-val{font-family:var(--mono);font-size:44px;color:var(--cyan);font-weight:700;}
+.modal-score-lbl{font-family:var(--mono);font-size:10px;color:var(--mute);text-transform:uppercase;letter-spacing:.12em;}
+.modal-btns{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;}
+.mbtn{font-family:var(--mono);font-size:12px;padding:9px 18px;border-radius:6px;cursor:pointer;transition:all .15s;}
+.mbtn-outline{background:transparent;border:1px solid var(--border);color:var(--mute);}
+.mbtn-outline:hover{border-color:var(--cyan2);color:var(--cyan);}
+.mbtn-fill{background:linear-gradient(135deg,#005577,#003a55);border:1px solid var(--cyan2);color:var(--cyan);text-decoration:none;display:inline-flex;align-items:center;gap:6px;}
+
+/* ── FOOTER ── */
+.footer{background:var(--panel);border-top:1px solid var(--border);padding:14px 24px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;}
+.footer-txt{font-family:var(--mono);font-size:11px;color:var(--mute);}
+.footer-txt span{color:var(--cyan);}
+.footer-links{display:flex;gap:16px;}
+.footer-links a{font-family:var(--mono);font-size:11px;color:var(--mute);text-decoration:none;transition:color .15s;}
+.footer-links a:hover{color:var(--cyan);}
+
+/* ── RESPONSIVE ── */
+@media(max-width:720px){
+  .layout{grid-template-columns:1fr;}
+  .sidebar{position:static;height:auto;border-right:none;border-bottom:1px solid var(--border);display:flex;overflow-x:auto;padding:8px 0;gap:0;}
+  .sb-label,.sb-dot{display:none;}
+  .sb-item{padding:6px 12px;border-left:none;border-bottom:2px solid transparent;white-space:nowrap;font-size:11.5px;}
+  .sb-item.active{border-bottom-color:var(--cyan);background:transparent;}
+  .content{padding:16px;}
+  .compare{grid-template-columns:1fr;}
+  .score-box{display:none;}
+}
+</style>
+</head>
+<body>
+
+<!-- TOPBAR -->
+<header class="topbar">
+  <a href="https://codepro.com.pk" target="_blank" class="brand">
+    <div class="brand-logo"><i class="bi bi-shield-lock-fill"></i></div>
+    <div>
+      <div class="brand-name">CodePro AI Agency</div>
+      <div class="brand-sub">TechBridge Institute · Cybersecurity Lab</div>
+    </div>
+  </a>
+  <div class="topbadges">
+    <span class="badge badge-g"><i class="bi bi-terminal-fill"></i> Kali Linux</span>
+    <span class="badge badge-y">CEH Domain 2</span>
+    <span class="badge badge-c">Beginner Friendly</span>
+  </div>
+</header>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-bg-text">DNS</div>
+  <div class="hero-eyebrow">// Lab 03 — DNS Reconnaissance</div>
+  <h1>Learning <span>dig &amp; nslookup</span><br>from Zero</h1>
+  <p class="hero-desc">You will learn what DNS is, how to use dig and nslookup on Kali Linux, and what every part of each command means — step by step, plain English.</p>
+  <div class="prog-wrap">
+    <div class="prog-labels"><span>Your progress</span><span id="progTxt">0 of 7 lessons</span></div>
+    <div class="prog-track"><div class="prog-fill" id="progFill"></div></div>
+  </div>
+</div>
+
+<!-- LAYOUT -->
+<div class="layout">
+
+<!-- SIDEBAR -->
+<nav class="sidebar">
+  <div class="sb-label">Lessons</div>
+  <div class="sb-item active" onclick="go(0)" id="si0"><span class="sb-n">01</span>What is dig?<span class="sb-dot"></span></div>
+  <div class="sb-item" onclick="go(1)" id="si1"><span class="sb-n">02</span>A Record<span class="sb-dot"></span></div>
+  <div class="sb-item" onclick="go(2)" id="si2"><span class="sb-n">03</span>+short &amp; MX<span class="sb-dot"></span></div>
+  <div class="sb-item" onclick="go(3)" id="si3"><span class="sb-n">04</span>NS Records<span class="sb-dot"></span></div>
+  <div class="sb-item" onclick="go(4)" id="si4"><span class="sb-n">05</span>Reverse (-x)<span class="sb-dot"></span></div>
+  <div class="sb-item" onclick="go(5)" id="si5"><span class="sb-n">06</span>Zone Transfer<span class="sb-dot"></span></div>
+  <div class="sb-item" onclick="go(6)" id="si6"><span class="sb-n">07</span>nslookup<span class="sb-dot"></span></div>
+  <div class="sb-label" style="margin-top:12px;">My Score</div>
+  <div class="score-box">
+    <div class="score-lbl">Quiz Points</div>
+    <div class="score-num" id="sbScore">0 <span class="score-of">/ 7</span></div>
+  </div>
+</nav>
+
+<!-- CONTENT -->
+<main class="content">
+
+<!-- ═══════════════════════════════════════════════════
+     LESSON 0 — What is dig / DNS
+═══════════════════════════════════════════════════ -->
+<section class="lesson active" id="L0">
+  <div class="lh">
+    <div class="lh-icon ic-c"><i class="bi bi-question-circle"></i></div>
+    <div class="lh-meta">
+      <div class="lh-tag">Lesson 01 · The Basics</div>
+      <div class="lh-title">What is DNS and what is dig?</div>
+      <code class="lh-cmd">Before we type any command, let's understand what we are doing</code>
+    </div>
+  </div>
+
+  <!-- CONCEPT -->
+  <div class="block concept">
+    <div class="block-head bh-c"><i class="bi bi-lightbulb"></i> WHAT IS DNS?</div>
+    <p>When you type <strong>google.com</strong> in your browser, the computer does not actually understand names — it only understands numbers called <strong>IP addresses</strong> (like <strong>142.250.180.14</strong>). DNS is the system that converts the name into the number.</p>
+    <div class="analogy">
+      <strong>Real-world analogy:</strong> Think of DNS like a <strong>phone book</strong>. You look up a person's name (google.com) and the phone book gives you their phone number (142.250.180.14). Your computer then calls that number to load the website.
+    </div>
+    <p>DNS stores different types of records. Each type stores a different kind of information — IP addresses, mail servers, name servers, and more. In this lab you will learn how to look up all of these using two tools: <strong>dig</strong> and <strong>nslookup</strong>.</p>
+  </div>
+
+  <!-- WHAT IS DIG -->
+  <div class="block concept">
+    <div class="block-head bh-c"><i class="bi bi-terminal"></i> WHAT IS dig?</div>
+    <p><strong>dig</strong> stands for <strong>Domain Information Groper</strong>. It is a command-line tool that is already installed on Kali Linux. You use it to ask DNS questions — like "what is the IP address of this website?" or "what mail server does this company use?"</p>
+    <p>Think of <strong>dig</strong> as your personal phone book lookup tool. You ask it a question and it goes to the DNS servers on the internet and brings back the answer.</p>
+    <div class="info-grid">
+      <div class="info-cell"><div class="ic-lbl">Tool name</div><div class="ic-val">dig</div></div>
+      <div class="info-cell"><div class="ic-lbl">Already on Kali?</div><div class="ic-val">Yes ✓</div></div>
+      <div class="info-cell"><div class="ic-lbl">Used for</div><div class="ic-val">DNS queries</div></div>
+      <div class="info-cell"><div class="ic-lbl">Works on</div><div class="ic-val">Linux / Mac</div></div>
+    </div>
+  </div>
+
+  <div class="block concept">
+    <div class="block-head bh-y"><i class="bi bi-info-circle"></i> WHAT IS nslookup?</div>
+    <p><strong>nslookup</strong> does the same job as dig but it works on <strong>Windows, Linux, and Mac</strong>. You will learn nslookup in Lesson 7. For now, we start with dig because it is more popular on Kali Linux and gives more detailed output.</p>
+  </div>
+
+  <!-- QUIZ -->
+  <div class="quiz">
+    <div class="quiz-head"><i class="bi bi-patch-question-fill"></i> Quick Check — Lesson 01</div>
+    <div class="quiz-q">What does DNS do?</div>
+    <div class="opts" id="q0">
+      <div class="opt" onclick="answer(0,0,2)"><span class="opt-k">A</span> It protects your computer from viruses</div>
+      <div class="opt" onclick="answer(0,1,2)"><span class="opt-k">B</span> It connects your computer to WiFi</div>
+      <div class="opt" onclick="answer(0,2,2)"><span class="opt-k">C</span> It converts website names (like google.com) into IP addresses (like 142.250.180.14)</div>
+      <div class="opt" onclick="answer(0,3,2)"><span class="opt-k">D</span> It downloads websites faster</div>
+    </div>
+    <div class="qfb" id="fb0"></div>
+  </div>
+
+  <div class="nav-btns">
+    <button class="btn-nav" disabled><i class="bi bi-arrow-left"></i> Previous</button>
+    <div class="nav-score">Score: <span id="ns0">0</span> / 7</div>
+    <button class="btn-nav go" onclick="go(1)">Next: A Record <i class="bi bi-arrow-right"></i></button>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════
+     LESSON 1 — A Record / basic dig
+═══════════════════════════════════════════════════ -->
+<section class="lesson" id="L1">
+  <div class="lh">
+    <div class="lh-icon ic-c"><i class="bi bi-hdd-network"></i></div>
+    <div class="lh-meta">
+      <div class="lh-tag">Lesson 02 · First Command</div>
+      <div class="lh-title">Looking up an IP Address (A Record)</div>
+      <code class="lh-cmd">dig example.com</code>
+    </div>
+  </div>
+
+  <div class="block concept">
+    <div class="block-head bh-c"><i class="bi bi-lightbulb"></i> WHAT IS AN A RECORD?</div>
+    <p>The most basic DNS record is called the <strong>A Record</strong>. The "A" stands for <strong>Address</strong>. It stores the <strong>IPv4 address</strong> (the number) for a domain name. When your browser needs to open a website, it looks up the A record to find the IP address.</p>
+    <div class="analogy">
+      <strong>Analogy:</strong> If DNS is a phone book, then the <strong>A record</strong> is the line that says: <em>"google.com → 142.250.180.14"</em>. It links the name to the number.
+    </div>
+    <p>An <strong>IPv4 address</strong> looks like four numbers separated by dots: <strong>93.184.216.34</strong>. Every website has at least one.</p>
+  </div>
+
+  <!-- COMMAND BREAKDOWN -->
+  <div class="block">
+    <div class="block-head bh-g"><i class="bi bi-puzzle"></i> COMMAND BREAKDOWN — Every word explained</div>
+    <div class="cmd-full">
+      <span class="prompt">$</span>
+      <span class="cmd-part cp-tool">dig</span>
+      <span class="cmd-part cp-domain">example.com</span>
+    </div>
+    <div class="parts-grid">
+      <div class="part-row">
+        <span class="part-chip cp-tool">dig</span>
+        <div class="part-explain">
+          <strong>The tool we are using.</strong> dig is a program already installed on Kali Linux. You always start with this word when you want to ask a DNS question.
+          <span class="note">Think of it as: "Hey dig, go ask DNS a question for me."</span>
+        </div>
+      </div>
+      <div class="part-row">
+        <span class="part-chip cp-domain">example.com</span>
+        <div class="part-explain">
+          <strong>The domain (website name) you are asking about.</strong> Replace this with any domain you want to look up — like google.com, facebook.com, or your target website.
+          <span class="note">We did not write a record type here. When you do not specify a type, dig defaults to looking for an A record (IP address).</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TRY IT -->
+  <div class="term-wrap">
+    <div class="term-bar">
+      <div class="dots"><div class="dot dr"></div><div class="dot dy"></div><div class="dot dg"></div></div>
+      <div class="term-lbl">Terminal — Kali Linux</div>
+    </div>
+    <div class="term-body">
+      <div class="input-group">
+        <span class="input-label">Domain:</span>
+        <input class="dns-input" id="i1d" type="text" placeholder="e.g. google.com" value="google.com"/>
+        <button class="btn-run" onclick="run1(this)"><span class="icon"><i class="bi bi-play-fill"></i> Run dig</span><span class="spin"></span></button>
+        <button class="btn-clear" onclick="clr('o1','oe1')"><i class="bi bi-x"></i></button>
+      </div>
+      <div class="output" id="o1"><div class="o-ph">Type a domain above and click Run dig to see the output</div></div>
+      <div class="output-explained" id="oe1">
+        <div class="oe-head"><i class="bi bi-check2-circle"></i> What does this output mean? — Line by line</div>
+        <div class="oe-lines" id="oe1c"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="quiz">
+    <div class="quiz-head"><i class="bi bi-patch-question-fill"></i> Quick Check — Lesson 02</div>
+    <div class="quiz-q">You type <strong>dig facebook.com</strong> and press Enter. What type of DNS record will dig look for by default?</div>
+    <div class="opts" id="q1">
+      <div class="opt" onclick="answer(1,0,1)"><span class="opt-k">A</span> MX record (mail server)</div>
+      <div class="opt" onclick="answer(1,1,1)"><span class="opt-k">B</span> A record (IP address) — because that is the default when you don't specify a type</div>
+      <div class="opt" onclick="answer(1,2,1)"><span class="opt-k">C</span> NS record (name server)</div>
+      <div class="opt" onclick="answer(1,3,1)"><span class="opt-k">D</span> PTR record (reverse lookup)</div>
+    </div>
+    <div class="qfb" id="fb1"></div>
+  </div>
+  <div class="nav-btns">
+    <button class="btn-nav" onclick="go(0)"><i class="bi bi-arrow-left"></i> Previous</button>
+    <div class="nav-score">Score: <span id="ns1">0</span> / 7</div>
+    <button class="btn-nav go" onclick="go(2)">Next: +short &amp; MX <i class="bi bi-arrow-right"></i></button>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════
+     LESSON 2 — +short and MX
+═══════════════════════════════════════════════════ -->
+<section class="lesson" id="L2">
+  <div class="lh">
+    <div class="lh-icon ic-c"><i class="bi bi-envelope-at"></i></div>
+    <div class="lh-meta">
+      <div class="lh-tag">Lesson 03 · Flags &amp; Mail Servers</div>
+      <div class="lh-title">The +short flag and MX Records</div>
+      <code class="lh-cmd">dig +short MX example.com</code>
+    </div>
+  </div>
+
+  <div class="block concept">
+    <div class="block-head bh-c"><i class="bi bi-lightbulb"></i> WHAT IS +short?</div>
+    <p>When you run <strong>dig</strong> normally, it gives you a lot of technical information — headers, flags, timing, server details. Most of the time as a beginner, you only want <strong>the actual answer</strong>.</p>
+    <p>Adding <strong>+short</strong> to your dig command tells dig: <em>"Don't show me all the technical details — just show me the answer."</em></p>
+
+    <!-- BEFORE / AFTER COMPARISON -->
+    <div class="compare">
+      <div class="cmp-box">
+        <div class="cmp-label bad">Without +short (long output)</div>
+        <div class="cmp-cmd">dig MX gmail.com</div>
+        <div class="cmp-out bad">; &lt;&lt;&gt;&gt; DiG 9.18.12
+;; global options: +cmd
+;; Got answer:
+;; HEADER: status NOERROR
+;; flags: qr rd ra
+;; QUESTION SECTION:
+;gmail.com. IN MX
+;; ANSWER SECTION:
+gmail.com. 3600 IN MX 10 ...
+;; Query time: 22 msec
+;; SERVER: 8.8.8.8#53</div>
+      </div>
+      <div class="cmp-box">
+        <div class="cmp-label good">With +short (clean output)</div>
+        <div class="cmp-cmd">dig +short MX gmail.com</div>
+        <div class="cmp-out good">5 gmail-smtp-in.l.google.com.
+10 alt1.gmail-smtp-in.l.google.com.
+20 alt2.gmail-smtp-in.l.google.com.</div>
+      </div>
+    </div>
+    <p>Both commands do the same job. <strong>+short</strong> just removes the noise so you can see the answer clearly. As a beginner, use +short when you just want the answer fast.</p>
+  </div>
+
+  <div class="block concept">
+    <div class="block-head bh-c"><i class="bi bi-lightbulb"></i> WHAT IS AN MX RECORD?</div>
+    <p>MX stands for <strong>Mail eXchanger</strong>. An MX record tells you <strong>which mail server handles email</strong> for a domain. When someone sends an email to you@company.com, the internet checks the MX record to know which server to deliver it to.</p>
+    <div class="analogy">
+      <strong>Analogy:</strong> Imagine a company has a post box at a specific location. The MX record is like the address of that post box. All mail (emails) for that company gets sent to that location first.
+    </div>
+    <p>MX records have a <strong>priority number</strong>. A <strong>lower number = higher priority</strong>. The mail server with the lowest number is tried first. If it fails, the next one is tried. This is for backup purposes.</p>
+    <div class="info-grid">
+      <div class="info-cell"><div class="ic-lbl">MX stands for</div><div class="ic-val">Mail eXchanger</div></div>
+      <div class="info-cell"><div class="ic-lbl">Priority 10</div><div class="ic-val">Main mail server</div></div>
+      <div class="info-cell"><div class="ic-lbl">Priority 20</div><div class="ic-val">Backup mail server</div></div>
+      <div class="info-cell"><div class="ic-lbl">Lower number</div><div class="ic-val">Higher priority ✓</div></div>
+    </div>
+  </div>
+
+  <!-- COMMAND BREAKDOWN -->
+  <div class="block">
+    <div class="block-head bh-g"><i class="bi bi-puzzle"></i> COMMAND BREAKDOWN — Every word explained</div>
+    <div class="cmd-full">
+      <span class="prompt">$</span>
+      <span class="cmd-part cp-tool">dig</span>
+      <span class="cmd-part cp-flag">+short</span>
+      <span class="cmd-part cp-type">MX</span>
+      <span class="cmd-part cp-domain">example.com</span>
+    </div>
+    <div class="parts-grid">
+      <div class="part-row">
+        <span class="part-chip cp-tool">dig</span>
+        <div class="part-explain"><strong>The DNS tool.</strong> Same as before — this is how we start every dig command.</div>
+      </div>
+      <div class="part-row">
+        <span class="part-chip cp-flag">+short</span>
+        <div class="part-explain">
+          <strong>A flag that simplifies the output.</strong> The <strong>+</strong> symbol means this is an option that changes how dig behaves. <strong>short</strong> means "give me only the answer, skip all the technical header information."
+          <span class="note">You can remove +short to see the full detailed output. Try both in the exercise below!</span>
+        </div>
+      </div>
+      <div class="part-row">
+        <span class="part-chip cp-type">MX</span>
+        <div class="part-explain">
+          <strong>The record type we are asking for.</strong> This tells dig: "I want the Mail eXchanger records." Without this, dig would look for an A record (IP address) by default.
+          <span class="note">You can replace MX with A, NS, TXT, CNAME, PTR to get different types of records.</span>
+        </div>
+      </div>
+      <div class="part-row">
+        <span class="part-chip cp-domain">example.com</span>
+        <div class="part-explain"><strong>The domain you are asking about.</strong> Replace this with the target domain you want to look up.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="term-wrap">
+    <div class="term-bar">
+      <div class="dots"><div class="dot dr"></div><div class="dot dy"></div><div class="dot dg"></div></div>
+      <div class="term-lbl">Terminal — Kali Linux</div>
+    </div>
+    <div class="term-body">
+      <div class="input-group">
+        <span class="input-label">Domain:</span>
+        <input class="dns-input" id="i2d" type="text" placeholder="e.g. gmail.com" value="gmail.com"/>
+        <button class="btn-run" onclick="run2(this)"><span class="icon"><i class="bi bi-play-fill"></i> Run dig</span><span class="spin"></span></button>
+        <button class="btn-clear" onclick="clr('o2','oe2')"><i class="bi bi-x"></i></button>
+      </div>
+      <div class="output" id="o2"><div class="o-ph">Enter a domain and click Run dig</div></div>
+      <div class="output-explained" id="oe2">
+        <div class="oe-head"><i class="bi bi-check2-circle"></i> What does this output mean? — Line by line</div>
+        <div class="oe-lines" id="oe2c"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="quiz">
+    <div class="quiz-head"><i class="bi bi-patch-question-fill"></i> Quick Check — Lesson 03</div>
+    <div class="quiz-q">A domain has two MX records: <strong>priority 10</strong> and <strong>priority 30</strong>. Which mail server receives email <em>first</em> when someone sends an email to that domain?</div>
+    <div class="opts" id="q2">
+      <div class="opt" onclick="answer(2,0,1)"><span class="opt-k">A</span> Priority 30, because the higher the number, the more important it is</div>
+      <div class="opt" onclick="answer(2,1,1)"><span class="opt-k">B</span> Priority 10, because a lower number means higher priority and it is tried first</div>
+      <div class="opt" onclick="answer(2,2,1)"><span class="opt-k">C</span> Both receive the email at exactly the same time</div>
+      <div class="opt" onclick="answer(2,3,1)"><span class="opt-k">D</span> Whichever server is online at that moment</div>
+    </div>
+    <div class="qfb" id="fb2"></div>
+  </div>
+  <div class="nav-btns">
+    <button class="btn-nav" onclick="go(1)"><i class="bi bi-arrow-left"></i> Previous</button>
+    <div class="nav-score">Score: <span id="ns2">0</span> / 7</div>
+    <button class="btn-nav go" onclick="go(3)">Next: NS Records <i class="bi bi-arrow-right"></i></button>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════
+     LESSON 3 — NS Records
+═══════════════════════════════════════════════════ -->
+<section class="lesson" id="L3">
+  <div class="lh">
+    <div class="lh-icon ic-g"><i class="bi bi-diagram-3"></i></div>
+    <div class="lh-meta">
+      <div class="lh-tag">Lesson 04 · Name Servers</div>
+      <div class="lh-title">NS Records — Who manages this domain's DNS?</div>
+      <code class="lh-cmd">dig +short NS example.com</code>
+    </div>
+  </div>
+
+  <div class="block concept">
+    <div class="block-head bh-c"><i class="bi bi-lightbulb"></i> WHAT IS AN NS RECORD?</div>
+    <p>NS stands for <strong>Name Server</strong>. An NS record tells you <strong>which DNS servers are responsible</strong> for storing all the DNS records for a domain. These servers are called <strong>authoritative name servers</strong> — it just means they are the official source of truth for that domain.</p>
+    <div class="analogy">
+      <strong>Analogy:</strong> Think of it like a city's official records office. If you want the official information about a property in that city, you go to that city's records office — not some random office. The NS record tells you the address of the official records office for a domain.
+    </div>
+    <p>Every domain must have at least <strong>2 name servers</strong> — a primary and a backup. This way, if one goes down, the other still answers DNS queries.</p>
+    <p>Common name server providers you will see: <strong>Cloudflare</strong> (ns1.cloudflare.com), <strong>AWS Route53</strong> (awsdns-xx.com), <strong>GoDaddy</strong> (domaincontrol.com).</p>
+    <div class="info-grid">
+      <div class="info-cell"><div class="ic-lbl">NS stands for</div><div class="ic-val">Name Server</div></div>
+      <div class="info-cell"><div class="ic-lbl">Minimum needed</div><div class="ic-val">2 name servers</div></div>
+      <div class="info-cell"><div class="ic-lbl">Primary NS</div><div class="ic-val">ns1.example.com</div></div>
+      <div class="info-cell"><div class="ic-lbl">Backup NS</div><div class="ic-val">ns2.example.com</div></div>
+    </div>
+  </div>
+
+  <div class="block">
+    <div class="block-head bh-g"><i class="bi bi-puzzle"></i> COMMAND BREAKDOWN — Every word explained</div>
+    <div class="cmd-full">
+      <span class="prompt">$</span>
+      <span class="cmd-part cp-tool">dig</span>
+      <span class="cmd-part cp-flag">+short</span>
+      <span class="cmd-part cp-type">NS</span>
+      <span class="cmd-part cp-domain">example.com</span>
+    </div>
+    <div class="parts-grid">
+      <div class="part-row">
+        <span class="part-chip cp-tool">dig</span>
+        <div class="part-explain"><strong>The DNS tool.</strong> Same as always.</div>
+      </div>
+      <div class="part-row">
+        <span class="part-chip cp-flag">+short</span>
+        <div class="part-explain"><strong>Show only the answer.</strong> Skip the technical headers. We learned this in Lesson 3.</div>
+      </div>
+      <div class="part-row">
+        <span class="part-chip cp-type">NS</span>
+        <div class="part-explain">
+          <strong>We are asking for Name Server records this time.</strong> Changing this one word (from MX to NS) changes what type of DNS record dig asks for.
+          <span class="note">This is how dig works — same command, just change the record type word to get different information.</span>
+        </div>
+      </div>
+      <div class="part-row">
+        <span class="part-chip cp-domain">example.com</span>
+        <div class="part-explain"><strong>The target domain.</strong> Replace this with any domain you want to investigate.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="term-wrap">
+    <div class="term-bar">
+      <div class="dots"><div class="dot dr"></div><div class="dot dy"></div><div class="dot dg"></div></div>
+      <div class="term-lbl">Terminal — Kali Linux</div>
+    </div>
+    <div class="term-body">
+      <div class="input-group">
+        <span class="input-label">Domain:</span>
+        <input class="dns-input" id="i3d" type="text" placeholder="e.g. codepro.com.pk" value="codepro.com.pk"/>
+        <button class="btn-run" onclick="run3(this)"><span class="icon"><i class="bi bi-play-fill"></i> Run dig</span><span class="spin"></span></button>
+        <button class="btn-clear" onclick="clr('o3','oe3')"><i class="bi bi-x"></i></button>
+      </div>
+      <div class="output" id="o3"><div class="o-ph">Enter a domain and click Run dig</div></div>
+      <div class="output-explained" id="oe3">
+        <div class="oe-head"><i class="bi bi-check2-circle"></i> What does this output mean? — Line by line</div>
+        <div class="oe-lines" id="oe3c"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="quiz">
+    <div class="quiz-head"><i class="bi bi-patch-question-fill"></i> Quick Check — Lesson 04</div>
+    <div class="quiz-q">You run <strong>dig +short NS google.com</strong> and you see <em>ns1.google.com.</em> as the result. What does this tell you?</div>
+    <div class="opts" id="q3">
+      <div class="opt" onclick="answer(3,0,1)"><span class="opt-k">A</span> ns1.google.com is where Google's website files are stored</div>
+      <div class="opt" onclick="answer(3,1,1)"><span class="opt-k">B</span> ns1.google.com is the DNS server that is responsible for storing and answering DNS queries for google.com</div>
+      <div class="opt" onclick="answer(3,2,1)"><span class="opt-k">C</span> ns1.google.com is Google's mail server</div>
+      <div class="opt" onclick="answer(3,3,1)"><span class="opt-k">D</span> ns1.google.com is the IP address of google.com</div>
+    </div>
+    <div class="qfb" id="fb3"></div>
+  </div>
+  <div class="nav-btns">
+    <button class="btn-nav" onclick="go(2)"><i class="bi bi-arrow-left"></i> Previous</button>
+    <div class="nav-score">Score: <span id="ns3">0</span> / 7</div>
+    <button class="btn-nav go" onclick="go(4)">Next: Reverse Lookup <i class="bi bi-arrow-right"></i></button>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════
+     LESSON 4 — Reverse Lookup (-x)
+═══════════════════════════════════════════════════ -->
+<section class="lesson" id="L4">
+  <div class="lh">
+    <div class="lh-icon ic-y"><i class="bi bi-arrow-left-right"></i></div>
+    <div class="lh-meta">
+      <div class="lh-tag">Lesson 05 · Reverse DNS</div>
+      <div class="lh-title">Reverse Lookup — IP address to domain name</div>
+      <code class="lh-cmd">dig -x 93.184.216.34</code>
+    </div>
+  </div>
+
+  <div class="block concept">
+    <div class="block-head bh-c"><i class="bi bi-lightbulb"></i> WHAT IS A REVERSE LOOKUP?</div>
+    <p>So far we have been doing <strong>forward lookups</strong>: you give a domain name and get an IP address back. A <strong>reverse lookup</strong> does the opposite — you give an <strong>IP address</strong> and get a <strong>domain name</strong> back.</p>
+    <div class="analogy">
+      <strong>Analogy:</strong> In a normal phone book, you look up a name and find the number. A reverse phone book lets you look up a number and find the name. That is exactly what a reverse DNS lookup does.
+    </div>
+    <p>This is done using a special type of record called a <strong>PTR record</strong> (PTR = Pointer). PTR records are stored in a special zone called <strong>in-addr.arpa</strong>.</p>
+    <p>For example, the IP <strong>93.184.216.34</strong> gets written in <strong>reverse order</strong> — <strong>34.216.184.93</strong> — and then <strong>.in-addr.arpa</strong> is added at the end: <strong>34.216.184.93.in-addr.arpa</strong>. dig does all this automatically when you use the <strong>-x</strong> flag.</p>
+  </div>
+
+  <div class="block">
+    <div class="block-head bh-g"><i class="bi bi-puzzle"></i> COMMAND BREAKDOWN — Every word explained</div>
+    <div class="cmd-full">
+      <span class="prompt">$</span>
+      <span class="cmd-part cp-tool">dig</span>
+      <span class="cmd-part cp-flag">-x</span>
+      <span class="cmd-part cp-ip">93.184.216.34</span>
+    </div>
+    <div class="parts-grid">
+      <div class="part-row">
+        <span class="part-chip cp-tool">dig</span>
+        <div class="part-explain"><strong>The DNS tool.</strong> Same as always.</div>
+      </div>
+      <div class="part-row">
+        <span class="part-chip cp-flag">-x</span>
+        <div class="part-explain">
+          <strong>The reverse lookup flag.</strong> The <strong>-x</strong> tells dig: "I am giving you an IP address, not a domain name. Please do a reverse lookup and find the domain name for this IP."
+          <span class="note">Notice this flag uses a dash (-) not a plus (+). In dig: flags starting with <strong>+</strong> change output style (like +short). Flags starting with <strong>-</strong> change what the command does (like -x for reverse). This is just how dig was designed.</span>
+        </div>
+      </div>
+      <div class="part-row">
+        <span class="part-chip cp-ip">93.184.216.34</span>
+        <div class="part-explain">
+          <strong>The IP address you want to look up.</strong> Instead of a domain name, you provide an IP address here. dig will find out what domain name this IP belongs to.
+          <span class="note">dig automatically reverses the IP (34.216.184.93) and adds .in-addr.arpa for you — you don't have to do it manually.</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="term-wrap">
+    <div class="term-bar">
+      <div class="dots"><div class="dot dr"></div><div class="dot dy"></div><div class="dot dg"></div></div>
+      <div class="term-lbl">Terminal — Kali Linux</div>
+    </div>
+    <div class="term-body">
+      <div class="input-group">
+        <span class="input-label">IP Address:</span>
+        <input class="dns-input" id="i4ip" type="text" placeholder="e.g. 8.8.8.8" value="8.8.8.8"/>
+        <button class="btn-run" onclick="run4(this)"><span class="icon"><i class="bi bi-play-fill"></i> Run dig -x</span><span class="spin"></span></button>
+        <button class="btn-clear" onclick="clr('o4','oe4')"><i class="bi bi-x"></i></button>
+      </div>
+      <div class="output" id="o4"><div class="o-ph">Enter an IP address and click Run dig -x</div></div>
+      <div class="output-explained" id="oe4">
+        <div class="oe-head"><i class="bi bi-check2-circle"></i> What does this output mean? — Line by line</div>
+        <div class="oe-lines" id="oe4c"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="quiz">
+    <div class="quiz-head"><i class="bi bi-patch-question-fill"></i> Quick Check — Lesson 05</div>
+    <div class="quiz-q">What does the <strong>-x flag</strong> do in the command <strong>dig -x 8.8.8.8</strong>?</div>
+    <div class="opts" id="q4">
+      <div class="opt" onclick="answer(4,0,2)"><span class="opt-k">A</span> It makes dig faster by skipping some checks</div>
+      <div class="opt" onclick="answer(4,1,2)"><span class="opt-k">B</span> It shows extra detailed output</div>
+      <div class="opt" onclick="answer(4,2,2)"><span class="opt-k">C</span> It tells dig to do a reverse lookup — find the domain name that belongs to this IP address</div>
+      <div class="opt" onclick="answer(4,3,2)"><span class="opt-k">D</span> It asks for an AAAA (IPv6) record instead</div>
+    </div>
+    <div class="qfb" id="fb4"></div>
+  </div>
+  <div class="nav-btns">
+    <button class="btn-nav" onclick="go(3)"><i class="bi bi-arrow-left"></i> Previous</button>
+    <div class="nav-score">Score: <span id="ns4">0</span> / 7</div>
+    <button class="btn-nav go" onclick="go(5)">Next: Zone Transfer <i class="bi bi-arrow-right"></i></button>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════
+     LESSON 5 — Zone Transfer AXFR
+═══════════════════════════════════════════════════ -->
+<section class="lesson" id="L5">
+  <div class="lh">
+    <div class="lh-icon ic-r"><i class="bi bi-exclamation-triangle"></i></div>
+    <div class="lh-meta">
+      <div class="lh-tag">Lesson 06 · Security Vulnerability</div>
+      <div class="lh-title">Zone Transfer — The @ symbol and AXFR</div>
+      <code class="lh-cmd">dig AXFR @ns1.example.com example.com</code>
+    </div>
+  </div>
+
+  <div class="block concept">
+    <div class="block-head bh-c"><i class="bi bi-lightbulb"></i> WHAT IS A ZONE TRANSFER?</div>
+    <p>A <strong>zone transfer</strong> is a way for DNS servers to copy their entire list of DNS records to another DNS server. Normally, this is used by network administrators to sync records from a primary server to a backup server.</p>
+    <p>The problem is: if a DNS server is not configured correctly, <strong>anyone</strong> can request this copy — including attackers. When this happens, you get a complete list of every subdomain and IP address for that domain, all at once.</p>
+    <div class="analogy">
+      <strong>Analogy:</strong> Imagine a company keeps a full list of all their office locations, employee phone numbers, and private server rooms in one document. A zone transfer is like asking for a copy of that entire document. If the company gives it to anyone who asks — that is a serious security problem.
+    </div>
+    <p>The technical name for a zone transfer request is <strong>AXFR</strong>. If the server is vulnerable, it will send you every single DNS record it has for that domain.</p>
+  </div>
+
+  <div class="block">
+    <div class="block-head bh-g"><i class="bi bi-puzzle"></i> COMMAND BREAKDOWN — Every word explained</div>
+    <div class="cmd-full">
+      <span class="prompt">$</span>
+      <span class="cmd-part cp-tool">dig</span>
+      <span class="cmd-part cp-type">AXFR</span>
+      <span class="cmd-part cp-ns">@ns1.example.com</span>
+      <span class="cmd-part cp-domain">example.com</span>
+    </div>
+    <div class="parts-grid">
+      <div class="part-row">
+        <span class="part-chip cp-tool">dig</span>
+        <div class="part-explain"><strong>The DNS tool.</strong> Same as always.</div>
+      </div>
+      <div class="part-row">
+        <span class="part-chip cp-type">AXFR</span>
+        <div class="part-explain">
+          <strong>The record type — this one means "zone transfer".</strong> AXFR stands for <strong>Asynchronous Full Transfer Zone</strong>. When you write AXFR instead of A, MX, or NS, you are saying: "Give me everything — all DNS records for this domain, not just one type."
+          <span class="note">This is why zone transfers are dangerous — one word gives you the complete picture of a domain's infrastructure.</span>
+        </div>
+      </div>
+      <div class="part-row">
+        <span class="part-chip cp-ns">@ns1.example.com</span>
+        <div class="part-explain">
+          <strong>The @ symbol means: "ask THIS specific server".</strong> Normally dig asks a public DNS server (like Google's 8.8.8.8) for information. But for a zone transfer, you must ask the domain's own name server directly.
+          <span class="note">The @ symbol is followed by the name server address. You find the name server using the NS lookup from Lesson 4: <em>dig +short NS example.com</em>. Whatever name server that shows — put it after @ here.</span>
+        </div>
+      </div>
+      <div class="part-row">
+        <span class="part-chip cp-domain">example.com</span>
+        <div class="part-explain"><strong>The domain you want the zone transfer for.</strong> This must match the domain that the name server is responsible for.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="term-wrap">
+    <div class="term-bar">
+      <div class="dots"><div class="dot dr"></div><div class="dot dy"></div><div class="dot dg"></div></div>
+      <div class="term-lbl">Terminal — Kali Linux</div>
+    </div>
+    <div class="term-body">
+      <div class="input-group">
+        <span class="input-label">Name Server:</span>
+        <input class="dns-input" id="i5ns" type="text" placeholder="e.g. ns1.zonetransfer.me" value="ns1.zonetransfer.me"/>
+      </div>
+      <div class="input-group">
+        <span class="input-label">Domain:</span>
+        <input class="dns-input" id="i5d" type="text" placeholder="e.g. zonetransfer.me" value="zonetransfer.me"/>
+        <button class="btn-run" onclick="run5(this)"><span class="icon"><i class="bi bi-play-fill"></i> Run AXFR</span><span class="spin"></span></button>
+        <button class="btn-clear" onclick="clr('o5','oe5')"><i class="bi bi-x"></i></button>
+      </div>
+      <div class="output" id="o5"><div class="o-ph">Try the pre-filled values above (zonetransfer.me is a safe practice domain that allows zone transfers for learning)</div></div>
+      <div class="output-explained" id="oe5">
+        <div class="oe-head"><i class="bi bi-check2-circle"></i> What does this output mean? — Line by line</div>
+        <div class="oe-lines" id="oe5c"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="quiz">
+    <div class="quiz-head"><i class="bi bi-patch-question-fill"></i> Quick Check — Lesson 06</div>
+    <div class="quiz-q">In the command <strong>dig AXFR @ns1.example.com example.com</strong> — what does the <strong>@ symbol</strong> do?</div>
+    <div class="opts" id="q5">
+      <div class="opt" onclick="answer(5,0,1)"><span class="opt-k">A</span> It is part of the domain name (like an email address)</div>
+      <div class="opt" onclick="answer(5,1,1)"><span class="opt-k">B</span> It tells dig to send the query to a specific DNS server (ns1.example.com) instead of the default public DNS server</div>
+      <div class="opt" onclick="answer(5,2,1)"><span class="opt-k">C</span> It makes the output appear in a different colour in the terminal</div>
+      <div class="opt" onclick="answer(5,3,1)"><span class="opt-k">D</span> It means "run this command as administrator"</div>
+    </div>
+    <div class="qfb" id="fb5"></div>
+  </div>
+  <div class="nav-btns">
+    <button class="btn-nav" onclick="go(4)"><i class="bi bi-arrow-left"></i> Previous</button>
+    <div class="nav-score">Score: <span id="ns5">0</span> / 7</div>
+    <button class="btn-nav go" onclick="go(6)">Next: dig ANY <i class="bi bi-arrow-right"></i></button>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════
+     LESSON 6 — dig ANY + nslookup
+═══════════════════════════════════════════════════ -->
+<section class="lesson" id="L6">
+  <div class="lh">
+    <div class="lh-icon ic-c"><i class="bi bi-collection"></i></div>
+    <div class="lh-meta">
+      <div class="lh-tag">Lesson 07 · Final Lesson</div>
+      <div class="lh-title">dig ANY and nslookup interactive mode</div>
+      <code class="lh-cmd">dig ANY example.com &nbsp;|&nbsp; nslookup</code>
+    </div>
+  </div>
+
+  <!-- dig ANY -->
+  <div class="block concept">
+    <div class="block-head bh-c"><i class="bi bi-lightbulb"></i> WHAT IS dig ANY?</div>
+    <p>Instead of asking for one specific record type (A, MX, NS), you can write <strong>ANY</strong> to ask: "give me all the record types you have for this domain." It is a quick way to see everything at once.</p>
+    <div class="block" style="background:var(--input);border:1px solid var(--border);padding:12px 14px;margin:10px 0;">
+      <div class="block-head bh-y" style="font-size:9.5px;"><i class="bi bi-exclamation-triangle"></i> IMPORTANT — Modern servers limit ANY responses</div>
+      <p style="font-size:13px;color:var(--txt);line-height:1.7;">Because ANY was being abused to send huge amounts of data in attacks, most DNS servers today do not return everything when you ask for ANY. They return only some records or send a special response saying they don't support it anymore. <strong>For reliable results, always ask for each record type separately</strong> (dig A, dig MX, dig NS etc).</p>
+    </div>
+  </div>
+
+  <div class="block">
+    <div class="block-head bh-g"><i class="bi bi-puzzle"></i> COMMAND — dig ANY</div>
+    <div class="cmd-full">
+      <span class="prompt">$</span>
+      <span class="cmd-part cp-tool">dig</span>
+      <span class="cmd-part cp-type">ANY</span>
+      <span class="cmd-part cp-domain">example.com</span>
+    </div>
+    <div class="parts-grid">
+      <div class="part-row">
+        <span class="part-chip cp-type">ANY</span>
+        <div class="part-explain"><strong>"Give me all record types."</strong> Instead of A, MX, NS, or another specific type, ANY tells dig to ask for all of them. The server may still only return some records depending on how it is configured.
+          <span class="note">If ANY does not give you what you need, just run separate commands: dig A domain, dig MX domain, dig NS domain, dig TXT domain.</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="term-wrap">
+    <div class="term-bar">
+      <div class="dots"><div class="dot dr"></div><div class="dot dy"></div><div class="dot dg"></div></div>
+      <div class="term-lbl">Terminal — Kali Linux — dig ANY</div>
+    </div>
+    <div class="term-body">
+      <div class="input-group">
+        <span class="input-label">Domain:</span>
+        <input class="dns-input" id="i6d" type="text" placeholder="e.g. codepro.com.pk" value="codepro.com.pk"/>
+        <button class="btn-run" onclick="run6(this)"><span class="icon"><i class="bi bi-play-fill"></i> Run dig ANY</span><span class="spin"></span></button>
+        <button class="btn-clear" onclick="clr('o6','oe6')"><i class="bi bi-x"></i></button>
+      </div>
+      <div class="output" id="o6"><div class="o-ph">Enter a domain and click Run</div></div>
+      <div class="output-explained" id="oe6">
+        <div class="oe-head"><i class="bi bi-check2-circle"></i> What does this output mean? — Line by line</div>
+        <div class="oe-lines" id="oe6c"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- nslookup -->
+  <div class="block concept" style="margin-top:24px;">
+    <div class="block-head bh-c"><i class="bi bi-terminal"></i> WHAT IS nslookup AND HOW IS IT DIFFERENT FROM dig?</div>
+    <p>Both <strong>nslookup</strong> and <strong>dig</strong> do the same basic job — they look up DNS records. The difference is:</p>
+    <div class="info-grid">
+      <div class="info-cell"><div class="ic-lbl">dig</div><div class="ic-val" style="font-size:11px;color:var(--txt);">Linux &amp; Mac only, more detailed output, preferred on Kali</div></div>
+      <div class="info-cell"><div class="ic-lbl">nslookup</div><div class="ic-val" style="font-size:11px;color:var(--txt);">Works on Windows, Linux &amp; Mac — use when dig is not available</div></div>
+    </div>
+    <p style="margin-top:12px;"><strong>nslookup has an interactive mode</strong> — you type <strong>nslookup</strong> with no arguments and press Enter. This opens a prompt where you can type multiple lookups one after another without restarting the tool.</p>
+  </div>
+
+  <div class="block">
+    <div class="block-head bh-g"><i class="bi bi-puzzle"></i> nslookup INTERACTIVE — How to use it step by step</div>
+    <div style="font-family:var(--mono);font-size:12.5px;background:#030a13;border:1px solid var(--border);border-radius:7px;padding:14px 16px;line-height:1.9;">
+      <div><span style="color:var(--mute)">$</span> <span style="color:#fff;">nslookup</span> <span style="color:var(--mute)">            ← just type nslookup and press Enter to start</span></div>
+      <div style="color:var(--mute)">&gt;                          ← you are now inside nslookup (interactive mode)</div>
+      <div><span style="color:var(--cyan2)">&gt;</span> <span style="color:var(--green);">set type=MX</span> <span style="color:var(--mute)">          ← tell nslookup: look for MX records from now on</span></div>
+      <div><span style="color:var(--cyan2)">&gt;</span> <span style="color:var(--yellow);">example.com</span> <span style="color:var(--mute)">          ← now type a domain and press Enter</span></div>
+      <div style="color:var(--mute)">... (MX results appear) ...</div>
+      <div><span style="color:var(--cyan2)">&gt;</span> <span style="color:var(--green);">set type=NS</span> <span style="color:var(--mute)">          ← change to NS records</span></div>
+      <div><span style="color:var(--cyan2)">&gt;</span> <span style="color:var(--yellow);">example.com</span> <span style="color:var(--mute)">          ← query again with the new type</span></div>
+      <div><span style="color:var(--cyan2)">&gt;</span> <span style="color:var(--red);">exit</span> <span style="color:var(--mute)">                 ← type exit to leave nslookup</span></div>
+    </div>
+
+    <div class="parts-grid" style="margin-top:14px;">
+      <div class="part-row">
+        <span class="part-chip cp-flag" style="font-size:11px;">set type=MX</span>
+        <div class="part-explain">
+          <strong>Changes what record type nslookup will look for.</strong> After you type this and press Enter, every domain you type next will be looked up as an MX record. You can change it to <strong>set type=A</strong>, <strong>set type=NS</strong>, <strong>set type=TXT</strong> etc. at any time.
+          <span class="note">This is the main thing to remember about nslookup — you first set the type, then type the domain. In dig you put everything on one line.</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="term-wrap">
+    <div class="term-bar">
+      <div class="dots"><div class="dot dr"></div><div class="dot dy"></div><div class="dot dg"></div></div>
+      <div class="term-lbl">Simulate nslookup interactive</div>
+    </div>
+    <div class="term-body">
+      <div class="input-group">
+        <span class="input-label">Record type:</span>
+        <select class="dns-input" id="i7t" style="flex:0 0 auto;width:auto;">
+          <option value="MX">MX — Mail servers</option>
+          <option value="A">A — IP address</option>
+          <option value="NS">NS — Name servers</option>
+          <option value="TXT">TXT — Text records (SPF, DKIM)</option>
+        </select>
+      </div>
+      <div class="input-group">
+        <span class="input-label">Domain:</span>
+        <input class="dns-input" id="i7d" type="text" placeholder="e.g. codepro.com.pk" value="codepro.com.pk"/>
+        <button class="btn-run" onclick="run7(this)"><span class="icon"><i class="bi bi-play-fill"></i> Run nslookup</span><span class="spin"></span></button>
+        <button class="btn-clear" onclick="clr('o7','oe7')"><i class="bi bi-x"></i></button>
+      </div>
+      <div class="output" id="o7"><div class="o-ph">Select a record type, enter a domain, and click Run nslookup</div></div>
+      <div class="output-explained" id="oe7">
+        <div class="oe-head"><i class="bi bi-check2-circle"></i> What does this output mean? — Line by line</div>
+        <div class="oe-lines" id="oe7c"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="quiz">
+    <div class="quiz-head"><i class="bi bi-patch-question-fill"></i> Final Check — Lesson 07</div>
+    <div class="quiz-q">You open nslookup on Kali and want to look up <strong>TXT records</strong> for a domain. What do you type <em>first</em> inside nslookup?</div>
+    <div class="opts" id="q6">
+      <div class="opt" onclick="answer(6,0,1)"><span class="opt-k">A</span> dig TXT example.com</div>
+      <div class="opt" onclick="answer(6,1,1)"><span class="opt-k">B</span> set type=TXT — this tells nslookup to look for TXT records from now on</div>
+      <div class="opt" onclick="answer(6,2,1)"><span class="opt-k">C</span> type TXT example.com</div>
+      <div class="opt" onclick="answer(6,3,1)"><span class="opt-k">D</span> lookup TXT</div>
+    </div>
+    <div class="qfb" id="fb6"></div>
+  </div>
+
+  <div class="nav-btns">
+    <button class="btn-nav" onclick="go(5)"><i class="bi bi-arrow-left"></i> Previous</button>
+    <div class="nav-score">Score: <span id="ns6">0</span> / 7</div>
+    <button class="btn-nav go" onclick="finish()"><i class="bi bi-trophy-fill"></i> Finish Lab</button>
+  </div>
+</section>
+
+</main>
+</div>
+
+<!-- COMPLETION MODAL -->
+<div class="modal-bg" id="modal">
+  <div class="modal">
+    <div style="font-size:52px;margin-bottom:12px;">🏆</div>
+    <h2>Lab Complete!</h2>
+    <p>You have learned dig and nslookup from scratch — A records, MX, NS, reverse lookup, zone transfers, and interactive nslookup mode.</p>
+    <div class="modal-score">
+      <div class="modal-score-lbl">Final Score</div>
+      <div class="modal-score-val" id="finalScore">0 / 7</div>
+    </div>
+    <div class="modal-btns">
+      <button class="mbtn mbtn-outline" onclick="restart()"><i class="bi bi-arrow-repeat"></i> Restart</button>
+      <a class="mbtn mbtn-fill" href="https://codepro.com.pk" target="_blank"><i class="bi bi-globe"></i> CodePro AI Agency</a>
+    </div>
+  </div>
+</div>
+
+<!-- FOOTER -->
+<footer class="footer">
+  <div class="footer-txt"><span>CodePro</span> AI Agency · TechBridge Institute · DNS Recon Lab for Beginners</div>
+  <div class="footer-links">
+    <a href="https://codepro.com.pk" target="_blank">codepro.com.pk</a>
+    <a href="https://codepro-soft.com" target="_blank">codepro-soft.com</a>
+  </div>
+</footer>
+
+<script>
+/* ════════════════════════════════
+   STATE
+════════════════════════════════ */
+let cur = 0;
+const TOTAL = 7;
+let scores   = Array(TOTAL).fill(0);
+let done     = Array(TOTAL).fill(false);
+let quizDone = Array(TOTAL).fill(false);
+
+/* ════════════════════════════════
+   NAVIGATION
+════════════════════════════════ */
+function go(n) {
+  document.getElementById('L' + cur).classList.remove('active');
+  document.getElementById('si' + cur).classList.remove('active');
+  cur = n;
+  document.getElementById('L' + n).classList.add('active');
+  document.getElementById('si' + n).classList.add('active');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+  refresh();
+}
+
+function refresh() {
+  const total = scores.reduce((a,b)=>a+b,0);
+  document.getElementById('sbScore').innerHTML = total + ' <span class="score-of">/ 7</span>';
+  document.getElementById('progTxt').textContent = done.filter(Boolean).length + ' of 7 lessons';
+  document.getElementById('progFill').style.width = (done.filter(Boolean).length / TOTAL * 100) + '%';
+  ['ns0','ns1','ns2','ns3','ns4','ns5','ns6'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.textContent = total;
+  });
+}
+
+function markDone(i) {
+  done[i] = true;
+  const si = document.getElementById('si' + i);
+  si.classList.add('done');
+  refresh();
+}
+
+/* ════════════════════════════════
+   QUIZ
+════════════════════════════════ */
+function answer(lessonIdx, chosen, correct) {
+  if (quizDone[lessonIdx]) return;
+  quizDone[lessonIdx] = true;
+
+  const opts = document.getElementById('q' + lessonIdx).children;
+  const fb   = document.getElementById('fb' + lessonIdx);
+  for (let o of opts) o.style.pointerEvents = 'none';
+  opts[correct].classList.add('correct');
+  if (chosen !== correct) opts[chosen].classList.add('wrong');
+
+  const ok = chosen === correct;
+  if (ok) scores[lessonIdx] = 1;
+
+  fb.className = 'qfb ' + (ok ? 'correct' : 'wrong');
+  fb.innerHTML = ok
+    ? '✓ Correct! ' + getExp(lessonIdx, true)
+    : '✗ Not quite. ' + getExp(lessonIdx, false);
+
+  markDone(lessonIdx);
+}
+
+function getExp(i) {
+  return [
+    'DNS converts website names like google.com into IP addresses like 142.250.180.14. Without DNS, you would have to memorise the IP number of every website.',
+    'When you just type <strong>dig domain</strong> without specifying a record type, dig automatically looks for an A record — which contains the IPv4 address of the domain.',
+    'MX record priority works the opposite of what you might expect. <strong>Lower number = higher priority.</strong> Priority 10 is the main mail server. If it is down, priority 30 is the backup.',
+    'NS records point to the DNS server that is the official, authoritative source of all DNS records for that domain. It is like the official records office for that domain.',
+    'The <strong>-x flag</strong> is specifically for reverse lookups. It tells dig: "I have an IP, find me the domain name for it." dig automatically builds the reverse PTR query for you.',
+    'The <strong>@ symbol</strong> in dig means "send this query to THIS specific server." For zone transfers (AXFR), you cannot use a public DNS server — you must ask the domain\'s own name server directly.',
+    'In nslookup interactive mode, you change the record type with <strong>set type=TXT</strong> (or MX, A, NS etc.) before typing the domain name. This is different from dig where you write everything on one line.'
+  ][i];
+}
+
+/* ════════════════════════════════
+   HELPERS
+════════════════════════════════ */
+function wait(ms) { return new Promise(r => setTimeout(r, ms)); }
+function rnd(a,b) { return Math.floor(Math.random()*(b-a+1))+a; }
+function rndIP()  { return rnd(13,185)+'.'+rnd(1,254)+'.'+rnd(1,254)+'.'+rnd(1,254); }
+function clr(outId, oeId) {
+  document.getElementById(outId).innerHTML = '<div class="o-ph">Cleared — run the command again</div>';
+  const oe = document.getElementById(oeId);
+  if(oe) oe.classList.remove('show');
+}
+function setLoad(btn, on) { btn.classList.toggle('loading', on); btn.disabled = on; }
+function show(outId, html) { document.getElementById(outId).innerHTML = html; }
+function showOE(oeId, rows) {
+  const el = document.getElementById(oeId);
+  const c  = el.querySelector('[id$="c"]') || el.querySelector('div:last-child');
+  c.innerHTML = rows.map(r => `<div class="oe-row"><span class="oe-code">${r[0]}</span><div class="oe-text">${r[1]}</div></div>`).join('');
+  el.classList.add('show');
+}
+
+function ln(html) { return `<div>${html}</div>`; }
+function cm(t)    { return ln(`<span class="o-comment">${t}</span>`); }
+function sec(t)   { return ln(`<span class="o-section">; ${t}</span>`); }
+function rec(name,ttl,cls,type,val) {
+  return ln(`<span class="o-domain">${name}</span>&nbsp;&nbsp;<span class="o-ttl">${ttl}</span>&nbsp;&nbsp;<span class="o-comment">${cls}</span>&nbsp;&nbsp;<span class="o-type">${type}</span>&nbsp;&nbsp;<span class="o-val">${val}</span>`);
+}
+function br() { return '<div style="height:5px;"></div>'; }
+
+/* ════════════════════════════════
+   LESSON RUNNERS
+════════════════════════════════ */
+
+/* L1 — basic A record */
+async function run1(btn) {
+  const domain = document.getElementById('i1d').value.trim() || 'google.com';
+  setLoad(btn, true);
+  show('o1', ln('<span class="o-ph">Running: dig ' + domain + ' ...</span>'));
+  await wait(800);
+
+  const ip1 = rndIP(), ip2 = rndIP(), ttl = [300,600,3600][rnd(0,2)];
+  const id = rnd(1000,65000), qs = rnd(5,80), ts = new Date().toUTCString();
+
+  let h = '';
+  h += cm('; &lt;&lt;&gt;&gt; DiG 9.18.12 &lt;&lt;&gt;&gt; ' + domain);
+  h += cm('; (1 server found)');
+  h += cm(';; global options: +cmd');
+  h += br();
+  h += cm(';; Got answer:');
+  h += cm(';; -&gt;&gt;HEADER&lt;&lt;- opcode: QUERY, status: NOERROR, id: ' + id);
+  h += cm(';; flags: qr rd ra; QUERY: 1, ANSWER: 2, AUTHORITY: 0, ADDITIONAL: 1');
+  h += br();
+  h += sec('QUESTION SECTION');
+  h += cm(';<span class="o-domain">' + domain + '.</span>  IN  <span class="o-type">A</span>');
+  h += br();
+  h += sec('ANSWER SECTION');
+  h += rec(domain + '.', ttl, 'IN', 'A', ip1);
+  h += rec(domain + '.', ttl, 'IN', 'A', ip2);
+  h += br();
+  h += cm(';; Query time: ' + qs + ' msec');
+  h += cm(';; SERVER: 8.8.8.8#53(8.8.8.8) (UDP)');
+  h += cm(';; WHEN: ' + ts);
+  h += cm(';; MSG SIZE  rcvd: 76');
+
+  show('o1', h);
+  showOE('oe1', [
+    ['; QUESTION SECTION', `This section shows what you asked for. It asked for an <strong>A record</strong> (IP address) for <strong>${domain}</strong>. The "IN" means "Internet class" — just always ignore this part, it is always IN.`],
+    ['status: NOERROR', `This means the query worked perfectly. If it said <strong>NXDOMAIN</strong> it would mean the domain does not exist. NOERROR = success.`],
+    ['ANSWER: 2', `dig found <strong>2 IP addresses</strong> for this domain. Having more than one is normal — websites often use multiple servers to handle traffic.`],
+    [domain + '.', `This is the domain name you asked about. Notice the dot at the end — that is how DNS writes domain names internally (it means the root of the internet).`],
+    [ttl, `<strong>TTL = Time To Live.</strong> This number (${ttl}) is in seconds. It tells your computer how long to remember (cache) this answer before asking again. TTL ${ttl} = cache for ${ttl >= 3600 ? (ttl/3600) + ' hour(s)' : ttl + ' seconds'}.`],
+    ['IN A', `<strong>IN</strong> = Internet (ignore this). <strong>A</strong> = this is an A record (IPv4 address).`],
+    [ip1, `<strong>This is the actual answer</strong> — the IP address for ${domain}. Your browser would connect to this number to load the website.`],
+    ['8.8.8.8#53', `This is the DNS server that answered your question. 8.8.8.8 is Google's public DNS server. Port 53 is the standard port for DNS queries.`]
+  ]);
+  setLoad(btn, false);
+}
+
+/* L2 — MX with +short */
+async function run2(btn) {
+  const domain = document.getElementById('i2d').value.trim() || 'gmail.com';
+  setLoad(btn, true);
+  show('o2', ln('<span class="o-ph">Running: dig +short MX ' + domain + ' ...</span>'));
+  await wait(700);
+
+  const mxSets = [
+    [{p:10,mx:'aspmx.l.google.com.'},{p:20,mx:'alt1.aspmx.l.google.com.'},{p:30,mx:'alt2.aspmx.l.google.com.'}],
+    [{p:10,mx:'mx1.'+domain+'.'},{p:20,mx:'mx2.'+domain+'.'}],
+    [{p:0,mx:'mail.protection.outlook.com.'}],
+  ];
+  const mxList = mxSets[rnd(0,2)];
+  const provider = mxList[0].mx.includes('google') ? 'Google Workspace (Gmail)' : mxList[0].mx.includes('outlook') ? 'Microsoft 365' : 'Custom mail server';
+
+  let h = ln(`<span class="o-comment">$ dig +short MX ${domain}</span>`);
+  h += br();
+  mxList.forEach(r => {
+    h += ln(`<span class="o-val">${r.p}</span>&nbsp;&nbsp;<span class="o-domain">${r.mx}</span>`);
+  });
+
+  show('o2', h);
+
+  const rows = [
+    ['$ dig +short MX ...', `The <strong>+short flag worked</strong> — notice there are no headers, no flags, no query time. Just the answer. Compare this to Lesson 2 which showed a full detailed output.`],
+    [mxList[0].p, `This is the <strong>priority number</strong> for the first mail server. Lower number = higher priority. This mail server (${mxList[0].mx}) will be tried first when delivering email.`],
+    [mxList[0].mx, `This is the <strong>hostname of the mail server</strong> that handles email for ${domain}. This tells us the email provider is: <strong>${provider}</strong>.`],
+  ];
+  if (mxList.length > 1) {
+    rows.push([mxList[1].p, `This is the <strong>backup mail server</strong>. If the first one (priority ${mxList[0].p}) fails or is busy, email delivery will be tried here instead.`]);
+  }
+  showOE('oe2', rows);
+  setLoad(btn, false);
+}
+
+/* L3 — NS */
+async function run3(btn) {
+  const domain = document.getElementById('i3d').value.trim() || 'codepro.com.pk';
+  setLoad(btn, true);
+  show('o3', ln('<span class="o-ph">Running: dig +short NS ' + domain + ' ...</span>'));
+  await wait(700);
+
+  const nsProviders = [
+    ['ns1.cloudflare.com.','ns2.cloudflare.com.'],
+    ['ns-'+rnd(100,999)+'.awsdns-21.com.','ns-'+rnd(100,999)+'.awsdns-14.net.'],
+    ['ns1.domaincontrol.com.','ns2.domaincontrol.com.'],
+  ];
+  const nsList = nsProviders[rnd(0,2)];
+  const provider = nsList[0].includes('cloudflare')?'Cloudflare':nsList[0].includes('awsdns')?'Amazon AWS Route 53':'GoDaddy';
+
+  let h = ln(`<span class="o-comment">$ dig +short NS ${domain}</span>`);
+  h += br();
+  nsList.forEach(ns => { h += ln(`<span class="o-val">${ns}</span>`); });
+
+  show('o3', h);
+  showOE('oe3', [
+    [nsList[0], `<strong>This is the primary name server</strong> for ${domain}. It is hosted by <strong>${provider}</strong>. All DNS queries for this domain ultimately come to this server for the official answer.`],
+    [nsList[1] || '(second NS)', `<strong>This is the backup (secondary) name server.</strong> If the primary name server goes down or is unreachable, DNS queries are sent here instead. Both servers have the same DNS records.`],
+    ['Why this matters', `Now that you know the name servers, if you wanted to attempt a zone transfer (next lesson), you would use one of these: <strong>dig AXFR @${nsList[0]} ${domain}</strong>`],
+  ]);
+  setLoad(btn, false);
+}
+
+/* L4 — Reverse -x */
+async function run4(btn) {
+  const ip = document.getElementById('i4ip').value.trim() || '8.8.8.8';
+  setLoad(btn, true);
+  show('o4', ln('<span class="o-ph">Running: dig -x ' + ip + ' ...</span>'));
+  await wait(900);
+
+  const parts = ip.split('.');
+  const reversed = parts.slice().reverse().join('.') + '.in-addr.arpa.';
+
+  // Known IPs for realistic hostnames
+  const knownHosts = { '8.8.8.8':'dns.google.', '8.8.4.4':'dns.google.', '1.1.1.1':'one.one.one.one.', '1.0.0.1':'one.one.one.one.' };
+  const hostname = knownHosts[ip] || ('host-' + ip.replace(/\./g,'-') + '.reverse.net.');
+  const ttl = 3600;
+  const id = rnd(1000,65000), qs = rnd(5,80), ts = new Date().toUTCString();
+
+  let h = '';
+  h += cm('; &lt;&lt;&gt;&gt; DiG 9.18.12 &lt;&lt;&gt;&gt; -x ' + ip);
+  h += cm(';; global options: +cmd');
+  h += cm(';; -&gt;&gt;HEADER&lt;&lt;- opcode: QUERY, status: NOERROR, id: ' + id);
+  h += cm(';; flags: qr rd ra; QUERY: 1, ANSWER: 1, AUTHORITY: 0, ADDITIONAL: 1');
+  h += br();
+  h += sec('QUESTION SECTION');
+  h += cm(';<span class="o-domain">' + reversed + '</span>  IN  <span class="o-type">PTR</span>');
+  h += br();
+  h += sec('ANSWER SECTION');
+  h += rec(reversed, ttl, 'IN', 'PTR', hostname);
+  h += br();
+  h += cm(';; Query time: ' + qs + ' msec');
+  h += cm(';; SERVER: 8.8.8.8#53(8.8.8.8) (UDP)');
+  h += cm(';; WHEN: ' + ts);
+
+  show('o4', h);
+  showOE('oe4', [
+    [reversed, `<strong>dig automatically reversed your IP for you.</strong> You typed ${ip}, dig converted it to ${parts.slice().reverse().join('.')} and added .in-addr.arpa at the end. This is the format the DNS system uses for reverse lookups. You did not have to do this manually.`],
+    ['PTR', `<strong>PTR stands for Pointer.</strong> This is the record type used for reverse lookups. PTR "points" from an IP address back to a domain name.`],
+    [hostname, `<strong>This is the result — the domain name that belongs to the IP ${ip}.</strong> ${ip === '8.8.8.8' || ip === '8.8.4.4' ? 'This is Google\'s public DNS server.' : ip === '1.1.1.1' || ip === '1.0.0.1' ? 'This is Cloudflare\'s public DNS server.' : 'This is the registered hostname for this IP.'}`],
+  ]);
+  setLoad(btn, false);
+}
+
+/* L5 — AXFR */
+async function run5(btn) {
+  const ns = document.getElementById('i5ns').value.trim() || 'ns1.example.com';
+  const domain = document.getElementById('i5d').value.trim() || 'example.com';
+  setLoad(btn, true);
+  show('o5', ln('<span class="o-ph">Running: dig AXFR @' + ns + ' ' + domain + ' (connecting via TCP port 53) ...</span>'));
+  await wait(1300);
+
+  const isVuln = domain.toLowerCase().includes('zonetransfer') || domain.toLowerCase().includes('digi.ninja');
+  let h = '';
+
+  if (isVuln) {
+    const ip1=rndIP(),ip2=rndIP(),ip3=rndIP(),ip4=rndIP(),ip5=rndIP();
+    h += cm('; &lt;&lt;&gt;&gt; DiG 9.18.12 &lt;&lt;&gt;&gt; AXFR @' + ns + ' ' + domain);
+    h += cm(';; global options: +cmd');
+    h += br();
+    h += rec(domain+'.', 7200, 'IN', 'SOA', 'ns1.'+domain+'. admin.'+domain+'. 2024010101 3600 900 604800 3600');
+    h += br();
+    h += rec(domain+'.', 7200, 'IN', 'NS', 'ns1.'+domain+'.');
+    h += rec(domain+'.', 7200, 'IN', 'NS', 'ns2.'+domain+'.');
+    h += rec(domain+'.', 7200, 'IN', 'MX', '10 mail.'+domain+'.');
+    h += br();
+    h += rec(domain+'.', 300, 'IN', 'A', ip1);
+    h += rec('www.'+domain+'.', 300, 'IN', 'A', ip2);
+    h += rec('mail.'+domain+'.', 300, 'IN', 'A', ip3);
+    h += rec('dev.'+domain+'.', 300, 'IN', 'A', '10.0.1.'+rnd(2,50));
+    h += rec('admin.'+domain+'.', 300, 'IN', 'A', '10.0.1.'+rnd(51,100));
+    h += rec('vpn.'+domain+'.', 300, 'IN', 'A', ip4);
+    h += rec('stage.'+domain+'.', 300, 'IN', 'A', '192.168.1.'+rnd(10,50));
+    h += rec('api.'+domain+'.', 300, 'IN', 'A', ip5);
+    h += rec(domain+'.', 7200, 'IN', 'SOA', 'ns1.'+domain+'. admin.'+domain+'. 2024010101 3600 900 604800 3600');
+    h += br();
+    h += ln('<span class="o-warn">⚠  Zone transfer succeeded — server is VULNERABLE</span>');
+    h += ln('<span class="o-comment">;; 9 records transferred</span>');
+
+    showOE('oe5', [
+      ['SOA record', `<strong>SOA = Start Of Authority.</strong> This is always the first record in a zone. It contains admin information like who manages this zone, when it was last updated, and how often to check for changes. You see it at the start AND end of a zone transfer.`],
+      ['NS / MX / A', `The zone transfer dumped everything: <strong>NS records</strong> (name servers), <strong>MX records</strong> (mail servers), and <strong>A records</strong> (IP addresses) for every single subdomain.`],
+      ['dev.'+domain, `<strong>Internal subdomains exposed!</strong> The IP 10.0.x.x is a private/internal IP address — it belongs to a server that is not meant to be public. We now know it exists.`],
+      ['admin.'+domain, `<strong>Admin panel found!</strong> An attacker now knows an admin panel exists and its internal IP. This kind of information would normally take much longer to discover.`],
+      ['stage.'+domain, `<strong>Staging server found.</strong> Staging servers (192.168.x.x) are testing environments. They often have weaker security than production servers.`],
+      ['Fix = REFUSED', `A correctly configured DNS server would have responded with <strong>;; Transfer failed: REFUSED</strong> instead of sending all this data. The fix is simple — restrict zone transfers to only trusted servers.`],
+    ]);
+  } else {
+    h += cm('; &lt;&lt;&gt;&gt; DiG 9.18.12 &lt;&lt;&gt;&gt; AXFR @' + ns + ' ' + domain);
+    h += cm(';; Connecting to ' + ns + '#53 via TCP...');
+    h += br();
+    h += ln('<span class="o-err">; Transfer failed. Reason: REFUSED</span>');
+    h += ln('<span class="o-err">communications error to ' + ns + '#53: connection refused</span>');
+    h += br();
+    h += ln('<span class="o-info">;; Tip: Try using zonetransfer.me as the domain to see what a vulnerable server looks like</span>');
+
+    showOE('oe5', [
+      ['REFUSED', `<strong>This is the correct, secure response.</strong> The DNS server at ${ns} is properly configured to reject zone transfer requests from unknown sources. Only trusted secondary DNS servers are allowed.`],
+      ['connection refused', `The server received your AXFR request and deliberately rejected it. This is what you want to see when testing your own servers.`],
+      ['TCP port 53', `Zone transfers use <strong>TCP port 53</strong> (not UDP). Normal DNS queries use UDP. If you see TCP connection refused, it might also mean the firewall is blocking port 53 TCP.`],
+      ['Try zonetransfer.me', `The domain <strong>zonetransfer.me</strong> was created specifically for learning — it intentionally allows zone transfers so you can see what a vulnerable server looks like safely.`],
+    ]);
+  }
+  show('o5', h);
+  setLoad(btn, false);
+}
+
+/* L6 — dig ANY */
+async function run6(btn) {
+  const domain = document.getElementById('i6d').value.trim() || 'codepro.com.pk';
+  setLoad(btn, true);
+  show('o6', ln('<span class="o-ph">Running: dig ANY ' + domain + ' ...</span>'));
+  await wait(900);
+
+  const ip = rndIP(), ttl = 300, id = rnd(1000,65000);
+
+  let h = '';
+  h += cm('; &lt;&lt;&gt;&gt; DiG 9.18.12 &lt;&lt;&gt;&gt; ANY ' + domain);
+  h += cm(';; -&gt;&gt;HEADER&lt;&lt;- opcode: QUERY, status: NOERROR, id: ' + id);
+  h += cm(';; flags: qr rd ra; QUERY: 1, ANSWER: 5, AUTHORITY: 0');
+  h += br();
+  h += sec('ANSWER SECTION');
+  h += rec(domain+'.', ttl, 'IN', 'A', ip);
+  h += rec(domain+'.', ttl, 'IN', 'NS', 'ns1.'+domain+'.');
+  h += rec(domain+'.', ttl, 'IN', 'NS', 'ns2.'+domain+'.');
+  h += rec(domain+'.', ttl, 'IN', 'MX', '10 mail.'+domain+'.');
+  h += rec(domain+'.', ttl, 'IN', 'TXT', '"v=spf1 include:_spf.google.com ~all"');
+  h += rec(domain+'.', ttl, 'IN', 'HINFO', '"RFC8482" ""');
+  h += br();
+  h += cm(';; Query time: ' + rnd(5,60) + ' msec');
+
+  show('o6', h);
+  showOE('oe6', [
+    ['ANSWER: 5', `The server returned 5 different record types in one response. This is the benefit of using ANY — you can see a quick overview of all records.`],
+    ['A record', `<strong>A record = IP address.</strong> ${ip} is the IPv4 address for this domain.`],
+    ['NS records', `<strong>Name servers</strong> for this domain. These are responsible for answering DNS queries.`],
+    ['MX record', `<strong>Mail server</strong> for this domain. Emails sent to @${domain} go here.`],
+    ['TXT record', `<strong>TXT records store text information.</strong> This one contains an SPF record — a rule that specifies which mail servers are allowed to send email for this domain. This helps prevent email spoofing.`],
+    ['HINFO RFC8482', `<strong>This is the server's way of saying: "I don't fully support ANY anymore."</strong> RFC 8482 is a document that allowed DNS servers to stop returning everything for ANY queries (because it was being abused for attacks). When you see HINFO RFC8482, use separate queries instead: dig A, dig MX, dig NS etc.`],
+  ]);
+  setLoad(btn, false);
+}
+
+/* L7 — nslookup */
+async function run7(btn) {
+  const domain = document.getElementById('i7d').value.trim() || 'codepro.com.pk';
+  const type   = document.getElementById('i7t').value;
+  setLoad(btn, true);
+  show('o7', ln('<span class="o-ph">Simulating nslookup interactive session ...</span>'));
+  await wait(800);
+
+  const ip = rndIP();
+  let h = '';
+  h += ln(`<span class="o-comment">$ nslookup</span>`);
+  h += ln(`<span class="o-comment">Default Server:  resolver1.opendns.com</span>`);
+  h += ln(`<span class="o-comment">Address:  208.67.222.222#53</span>`);
+  h += br();
+  h += ln(`<span class="o-info">&gt; </span><span class="o-val">set type=${type}</span>`);
+  h += ln(`<span class="o-info">&gt; </span><span class="o-domain">${domain}</span>`);
+  h += ln(`<span class="o-comment">Server:   resolver1.opendns.com</span>`);
+  h += ln(`<span class="o-comment">Address:  208.67.222.222#53</span>`);
+  h += br();
+  h += ln(`<span class="o-comment">Non-authoritative answer:</span>`);
+
+  const typeData = {
+    MX:  { lines: [`<span class="o-domain">${domain}</span>&nbsp; mail exchanger = &nbsp;<span class="o-val">10 mail1.${domain}.</span>`, `<span class="o-domain">${domain}</span>&nbsp; mail exchanger = &nbsp;<span class="o-val">20 mail2.${domain}.</span>`],
+            explain: [['set type=MX','<strong>You told nslookup: from now on, look for MX (Mail eXchanger) records.</strong> Every domain you type next will be looked up as MX.'],['mail exchanger = 10','The number 10 is the priority. Lower = higher priority. This is the main mail server.'],['mail1.'+domain,'<strong>The hostname of the mail server</strong> that receives email for '+domain+'.'],['Non-authoritative answer','This means the answer came from the DNS resolver\'s cache, not directly from the official name server. It is still correct — just possibly a few seconds old.']] },
+    A:   { lines: [`Name: <span class="o-domain">${domain}</span>`, `Address: <span class="o-val">${ip}</span>`],
+            explain: [['set type=A','<strong>You told nslookup to look for A records (IP addresses).</strong> The next domain you type will return its IPv4 address.'],['Name: '+domain,'This confirms the domain you queried.'],['Address: '+ip,'<strong>This is the answer</strong> — the IPv4 address of '+domain+'. Your browser would connect to this IP to load the website.']] },
+    NS:  { lines: [`<span class="o-domain">${domain}</span>&nbsp; nameserver = <span class="o-val">ns1.${domain}.</span>`, `<span class="o-domain">${domain}</span>&nbsp; nameserver = <span class="o-val">ns2.${domain}.</span>`],
+            explain: [['set type=NS','<strong>You told nslookup to look for NS (Name Server) records.</strong>'],['nameserver = ns1.'+domain,'<strong>This is the primary name server</strong> for '+domain+'. It is the official server responsible for all DNS records for this domain.'],['nameserver = ns2.'+domain,'<strong>This is the backup name server.</strong> If ns1 goes down, ns2 takes over.']] },
+    TXT: { lines: [`<span class="o-domain">${domain}</span>&nbsp; text = <span class="o-val">"v=spf1 include:_spf.google.com ~all"</span>`, `<span class="o-domain">${domain}</span>&nbsp; text = <span class="o-val">"google-site-verification=AbCd1234"</span>`],
+            explain: [['set type=TXT','<strong>You told nslookup to look for TXT (Text) records.</strong> TXT records store plain text information — mainly security policies.'],['v=spf1','<strong>This is an SPF record</strong> — it says which mail servers are allowed to send email on behalf of '+domain+'. The ~all at the end means "soft fail" — emails from other servers are marked suspicious but not rejected.'],['google-site-verification','<strong>This is a domain ownership proof</strong> — Google put this here to confirm that the owner of '+domain+' also controls the Google account. Other services (Facebook, Microsoft) do the same thing.']] }
+  };
+
+  const data = typeData[type] || typeData['A'];
+  data.lines.forEach(l => { h += ln(l); });
+
+  show('o7', h);
+  showOE('oe7', data.explain);
+  setLoad(btn, false);
+}
+
+/* ════════════════════════════════
+   FINISH / RESTART
+════════════════════════════════ */
+function finish() {
+  const total = scores.reduce((a,b)=>a+b,0);
+  document.getElementById('finalScore').textContent = total + ' / 7';
+  document.getElementById('modal').classList.add('open');
+  for(let i=0;i<TOTAL;i++) markDone(i);
+}
+function restart() {
+  document.getElementById('modal').classList.remove('open');
+  scores = Array(TOTAL).fill(0);
+  done = Array(TOTAL).fill(false);
+  quizDone = Array(TOTAL).fill(false);
+  for(let i=0;i<TOTAL;i++){
+    document.getElementById('si'+i).classList.remove('done','active');
+    const opts = document.getElementById('q'+i);
+    if(opts) { Array.from(opts.children).forEach(o=>{o.className='opt';o.style.pointerEvents='';}); }
+    const fb = document.getElementById('fb'+i);
+    if(fb) fb.className='qfb';
+    ['o','oe'].forEach(prefix=>{
+      const el = document.getElementById(prefix+i);
+      if(el){
+        if(prefix==='o') el.innerHTML='<div class="o-ph">Reset — run the command again</div>';
+        else el.classList.remove('show');
+      }
+    });
+    ['o7','oe7'].forEach(id=>{
+      const el=document.getElementById(id);
+      if(el){if(id==='o7')el.innerHTML='<div class="o-ph">Reset</div>';else el.classList.remove('show');}
+    });
+    ['o6','oe6'].forEach(id=>{
+      const el=document.getElementById(id);
+      if(el){if(id==='o6')el.innerHTML='<div class="o-ph">Reset</div>';else el.classList.remove('show');}
+    });
+  }
+  go(0);
+  refresh();
+}
+
+document.getElementById('modal').addEventListener('click', function(e){ if(e.target===this)this.classList.remove('open'); });
+refresh();
+</script>
+</body>
+</html>
